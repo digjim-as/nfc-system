@@ -8,7 +8,7 @@
 - Android-appen er native Kotlin/Jetpack Compose. Webdelene er React/Vite/TypeScript.
 - Backend er Supabase Postgres, Auth, RLS og Edge Functions.
 - ERP-simulatoren er en selvstændig demowebapp med et dokumenteret grænseflade til DigJim NFC.
-- Fase 1 er design. Fase 2 må ikke startes, før Dig Jim har godkendt designet.
+- Fase 1 er godkendt og merget. Fase 2 implementerer Supabase-kernen, Android-produktion, lager og opslag samt automatisk bygning.
 
 ## 2. Struktur
 

@@ -1,8 +1,8 @@
 # DigJim NFC – design i fase 1
 
-Status: Til godkendelse hos Dig Jim.
+Status: Godkendt af Dig Jim.
 
-Dette dokument er fase 1-leverancen: valgt teknologi, datamodel, roller, skærmer og grænsefladen til ERP-simulatoren. Fase 2 må ikke starte, før designet er godkendt.
+Dette dokument er fase 1-leverancen: valgt teknologi, datamodel, roller, skærmer og grænsefladen til ERP-simulatoren. Fase 2 er nu i gang.
 
 ## 1. Valg i designfasen
 
