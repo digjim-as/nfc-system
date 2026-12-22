@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.net.Uri
 import android.nfc.NdefMessage
 import android.nfc.NdefRecord
 import android.nfc.NfcAdapter
@@ -65,7 +66,7 @@ class NfcManager(context: Context) {
   }
 
   fun write(tag: Tag, url: String) {
-    val message = NdefMessage(arrayOf(NdefRecord.createUrl(url)))
+    val message = NdefMessage(NdefRecord.createUri(Uri.parse(url)))
     val ndef = NdefTechnology.get(tag)
     if (ndef != null) {
       ndef.connect()
@@ -80,7 +81,6 @@ class NfcManager(context: Context) {
     val formatable = NdefFormatable.get(tag) ?: throw IOException("Brikken understøtter ikke NDEF")
     formatable.connect()
     try {
-      if (!formatable.isWritable) throw IOException("Brikken er skrivebeskyttet")
       formatable.format(message)
     } finally {
       runCatching { formatable.close() }
@@ -89,7 +89,7 @@ class NfcManager(context: Context) {
 
   private fun NdefMessage.url(): String? {
     val record = records.firstOrNull {
-      it.tnf == NdefRecord.TNF_WELL_KNOWN && it.type.contentEquals(NdefRecord.RTD_URL)
+      it.tnf == NdefRecord.TNF_WELL_KNOWN && it.type.contentEquals(NdefRecord.RTD_URI)
     } ?: return null
     val payload = record.payload
     if (payload.isEmpty()) return null
