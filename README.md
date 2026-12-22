@@ -16,8 +16,8 @@ Fase 1-design er godkendt. Denne gren implementerer:
 
 ## Opsætning
 
-1. Opret et Supabase-projekt i EU-region.
-2. Kør `supabase/migrations/001_core.sql` og derefter `supabase/seed.sql`.
+1. Brug det eksisterende Supabase-projekt i EU-region. Der må ikke oprettes et nyt projekt eller en ekstra database.
+2. Kør `supabase/migrations/001_core.sql` i projektets `public`-skema og derefter `supabase/seed.sql`. Migreringen opretter tabeller i den eksisterende database.
 3. Opret brugere i Supabase Auth og tilknyt profiler med roller. Der er ingen selvregistrering.
 4. Tilføj `SUPABASE_URL` og `SUPABASE_ANON_KEY` som repo-secrets.
 5. Aktivér GitHub Pages med GitHub Actions som kilde. Webbyggets base-sti er `/nfc-system/`.

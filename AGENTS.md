@@ -7,6 +7,7 @@
 - Demonstratoren bruger Supabase gratisplan, GitHub Actions og GitHub Pages uden løbende udgifter.
 - Android-appen er native Kotlin/Jetpack Compose. Webdelene er React/Vite/TypeScript.
 - Backend er Supabase Postgres, Auth, RLS og Edge Functions.
+- Brug kun det eksisterende Supabase-projekt og dets database. Der må ikke oprettes en ekstra database.
 - ERP-simulatoren er en selvstændig demowebapp med et dokumenteret grænseflade til DigJim NFC.
 - Fase 1 er godkendt og merget. Fase 2 implementerer Supabase-kernen, Android-produktion, lager og opslag samt automatisk bygning.
 
