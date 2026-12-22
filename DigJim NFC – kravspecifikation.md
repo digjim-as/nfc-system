@@ -280,14 +280,14 @@ Demonstratoren leveres i faser, så Dig Jim kan afprøve og godkende hver fase, 
 - Ved aflevering demonstreres: automatisk bygning fra GitHub, backup og gendannelse (PLA-06), og at løsningen holder sig aktiv på gratisplanen (PLA-05).
 - Kildekode, adgang til Supabase og GitHub samt dokumentation overdrages til Dig Jim.
 
-## Åbne spørgsmål
+## Afklaringer i designfasen
 
-Disse spørgsmål afklares med Dig Jim i designfasen:
+Følgende valg er truffet for demonstratoren. Detaljer står i `docs/design-phase-1.md`. Designet skal stadig godkendes af Dig Jim, før fase 2 starter.
 
-- [ ] Skal kun skuffetænder have brik, eller også andre dele?
-- [ ] Hvilken brikmodel, og skal der bruges brikker med kryptografisk ægthedsbevis (NFC-07)?
-- [ ] Hvor lang er garantiperioden pr. produkt, og hvad sker der ved ejerskifte?
-- [ ] Skal forhandlere have adgang (egen rolle, egne kunder)?
-- [ ] Skal iPhone-appen være med i demonstratoren (APP-02)?
-- [ ] Hvem skal afprøve demonstratoren, og med hvor mange telefoner og brikker?
-- [ ] Hvilke ERP-funktioner bruger Dig Jim i dag, så simulatoren ligner virkeligheden?
+- [x] **Omfang:** Alle slidedeler kan bruge det generelle begreb “enhed”. Demodata starter med skuffetænder.
+- [x] **Brikmodel:** NTAG 216 med låsbar skrivning. Kryptografisk ægthedsbevis (NFC-07) er ikke med i demonstratoren, da kravet er BØR.
+- [x] **Garanti:** 24 måneder som standard, konfigurerbart pr. produkt. Ejerskifte kræver administratorbehandling.
+- [x] **Forhandlere:** Rollen `dealer` får adgang til egne kunder og enheder.
+- [x] **iPhone:** Ingen native iPhone-app i demonstratoren (APP-02 er BØR). Kundesiden virker i iPhone-browser.
+- [x] **Afprøvning:** 2 Android-telefoner og 10 fysiske brikker. Testdata har 20 brugere og 1.000 enheder.
+- [x] **ERP-simulator:** Kunder, produkter, produktionsordrer, kundeordrer, plukning, forsendelse, følgeseddel, faktura, indbakke, CSV-import og nulstilling af demodata.

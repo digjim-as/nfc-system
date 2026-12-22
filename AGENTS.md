@@ -1,92 +1,114 @@
-# AGENTS.md – regler for udvikling, byg, test og udgivelse
-
-> **Sådan bruges skabelonen:** Kopier filen til et nyt projekts repo, udfyld felterne i kantede parenteser, og tilpas reglerne til projektet. Slet denne vejledning, når projektet er tilpasset.
-
-Gælder for hele repoet `[owner/repo]`. Alle ændringer – af mennesker og af AI-agenten (Vibe Code) – følger reglerne her. Reglerne opdateres, når der læres noget nyt; denne fil er projektets fælles hukommelse.
+# AGENTS.md – DigJim NFC
 
 ## 1. Projektet
 
-- `[Kort beskrivelse af, hvad appen gør – formål og hovedfunktioner.]`
-- `[Teknologistak: fx statisk web + native app; backend: ingen/planlagt.]`
-- `[Vigtige arkitektoniske valg, fx to synkroniserede implementeringer af samme logik.]`
+- DigJim Digital ID er en demonstrator for digitale ID'er på Dig Jims slidedeler.
+- Løsningen skal bevise ægthed, håndtere garanti og spore enheder fra produktion til service.
+- Demonstratoren bruger Supabase gratisplan, GitHub Actions og GitHub Pages uden løbende udgifter.
+- Android-appen er native Kotlin/Jetpack Compose. Webdelene er React/Vite/TypeScript.
+- Backend er Supabase Postgres, Auth, RLS og Edge Functions.
+- ERP-simulatoren er en selvstændig demowebapp med et dokumenteret grænseflade til DigJim NFC.
+- Fase 1 er design. Fase 2 må ikke startes, før Dig Jim har godkendt designet.
 
 ## 2. Struktur
 
 | Sti | Indhold | Rolle |
-|---|---|---|
-| `[sti]` | `[indhold]` | `[ browser/app/CI ]` |
-| `AGENTS.md` | Dette regelsæt | Projektets hukommelse |
+| --- | --- | --- |
+| `apps/android/` | Android-app i Kotlin | Mobil brugerflade og NFC |
+| `apps/web/` | React-webapp | Kontor, kundeside, ERP-simulator og administration |
+| `supabase/` | Migrationer, RLS, Edge Functions og testdata | Database og serverlogik |
+| `docs/` | Design-, bruger- og driftsdokumentation | Projektets dokumentation |
+| `.github/workflows/` | Byg, test, deploy og release | Automatisk CI/CD |
+| `AGENTS.md` | Dette regelsæt | Projektets fælles hukommelse |
 
-`[Eventuelle låste værdier, fx applicationId/package-navn – ændres de, kan appen ikke installeres som opdatering.]`
+Låste værdier:
 
-Kilde og byg-output holdes adskilt – byg-artefakter committes aldrig.
+- Android `applicationId`: `com.digjim.digitalid`
+- GitHub Pages base-sti: `/nfc-system/`
+- Versionsformat: `v<yymmdd><x>`
+
+Kilde og byg-output holdes adskilt. Byg-artefakter committes aldrig.
 
 ## 3. Konventioner
 
-- Brugertekster og fejlbeskeder: `[sprog, fx dansk]`. Kodekommentarer og interne navne: `[sprog]`.
-- Design-tokens (farver, typografi, afstande) defineres ét sted (fx CSS `:root`-variabler) og genbruges overalt – ingen hardkodede værdier. Kontrast skal være høj nok til dårligt lys: mørk tekst på lys baggrund, tydelige kantfarver på aktive elementer.
-- Layout: `[layout-princip, fx telefonformat som reference-layout]`.
-- En afvist forretningsregel vises som **besked**, ikke som fejl. Fejl vises altid med forståelig brugertekst – aldrig rå tekniske stakke.
+- Brugertekster og fejlbeskeder: norsk bokmål. Kundesiden understøtter også engelsk.
+- Kodekommentarer og interne navne: engelsk.
+- Dokumentation: dansk, bortset fra brugervejledning og driftsvejledning, som skal være på norsk.
+- Datoer vises som `dd.mm.åååå tt:mm` i lokal tid. Eksport bruger ISO-format.
+- Design-tokens defineres ét sted og gen bruges over alt. Ingen hardkodede farver, typografier eller afstande i enkeltsider.
+- Kontrast og kantfarver skal være tydelige i dårligt lys.
+- Layout: mobilførst i appen og responsivt på web.
+- En afvist forretningsregel vises som besked, ikke som teknisk fejl.
+- Fejl vises altid med forståelig brugertekst, aldrig rå tekniske stakke.
 
 ## 4. Datalag – invariant
 
-- UI'et kender **kun funktionerne i datalaget** og de objekter, de returnerer. Ingen side kalder backend direkte, kender tabel-/kolonnenavne eller bygger REST-URLs.
-- Alle fejl kastes som en samlet fejltype med brugertekst på projectsproget.
-- Skiftes backend (fx til en anden udbyder), skrives kun datalaget om – UI'erne er urørte.
+- UI'et kender kun funktionerne i datalaget og objektene, de returnerer.
+- Ingen side kalder backend-tabeller direkte, kender tabel-/kolonnenavne eller bygger REST-URL'er.
+- Alle fejl kastes som en samlet fejltype med brugertekst på norsk bokmål.
+- ERP-simulatoren og DigJim NFC kommunikerer kun gennem den dokumenterede grænseflade.
+- Skiftes backend, skrives kun datalaget om – UI'erne er urørte.
 
 ## 5. Versionsregel
 
-- Format: **`v<yymmdd><x>`** (kan tilpasses) – `x` = løbende bogstav (a, b, c, …) inden for samme dag.
-- **Én fælles version i alle dele samtidig** (web, mobil, datalag) – inkl. cache-busterne (`?v=`) i `<script>`-tags, som ellers let slæber efter med gamle numre.
-- Bump-PR merges **før** tagget. Tag `v<version>` push → CI bygger artefakt + release.
-- Build-nummer afledes deterministisk af tagget og går **aldrig** baglæns.
+- Format: **`v<yymmdd><x>`**, hvor `x` er et løbende bogstav inden for samme dag.
+- Én fælles version i alle dele samtidig, inklusive cache-busterne `?v=`.
+- Bump-PR merges før tagget. Tag `v<version>` push → CI bygger artefakt og release.
+- Build-nummer afledes deterministisk af tagget og går aldrig baglæns.
 
 ## 6. Secrets
 
-- Nøgler står **aldrig** i koden: koden bruger placeholders; værdierne bor udelukkende i repo-secrets.
-- CI injicerer dem ved build og **fejler med det samme**, hvis et secret mangler eller er tomt.
-- Ingen service-/private-nøgler i repoet – nogensinde. Sikkerheden ligger i backend'ens adgangsregler (fx RLS).
+- Nøgler står aldrig i koden. Koden bruger placeholders; værdierne bor udelukkende i repo- eller Supabase-secrets.
+- CI injicerer dem ved build og fejler med det samme, hvis et secret mangler eller er tomt.
+- Ingen service-nøgler, krypteringsnøgler, brik-nøgler eller private nøgler i repoet eller apps.
+- Sikkerheden ligger i backend'ens adgangsregler, RLS og auditerede server-side funktioner.
 
 ## 7. Afhængigheder
 
-- Tilføj kun nye afhængigheder, når det er nødvendigt – preferér eksisterende packages i projektet.
-- En ny afhængighed begrundes altid i PR-beskrivelsen: hvad den løser, og hvorfor de eksisterende ikke rækker.
+- Tilføj kun nye afhængigheder, når det er nødvendigt – preferér eksisterende packages.
+- En ny afhængighed begrundes altid i PR-beskrivelsen.
 - Ingen hemmeligheder eller nøgler i afhængigheds- eller build-konfiguration.
 
 ## 8. Byg, deploy og udgivelse
 
-- Deploy **kun** via det definerede CI-workflow ved merge til `main`.
-- **Base-stien i builds skal matche hosting-stien** (fx `--base-href /<repo>/app/`). En forkert base-sti får klienten til at hente kode fra et helt andet site – svært at finde; værdien nævnes eksplicit her og ændres kun bevidst.
-- Artefakter (fx APK) bygges **kun** af CI – automatisk ved merge til `main` og ved tag `v<version>`, hvor artefaktet lægges på **release**. Ingen nøgler eller artefakter i git.
-- Udgivelse af en ny version: opret tag `v<version>` **fra brugerens egen konto** – agent-tokens kan ikke nødvendigvis dispatche workflows eller oprette releases.
-- Efter hver deploy verificeres det **deployede output** live (version, stier, indhold) – outputtet er det eneste bevis.
+- Deploy kun via det definerede CI-workflow ved merge til `main`.
+- Base-stien i builds skal være `/nfc-system/` og matche hosting-stien.
+- Artefakter bygges kun af CI. APK lægges på release ved versions-tag.
+- Udgivelse af ny version: opret tag fra Dig Jims egen konto.
+- Efter hver deploy verificeres det deployede output live: version, stier, indhold og ændrede funktioner.
 
 ## 9. Test og verificering
 
-- Inden merge: de snævreste relevante tjek først (smoke-test af ændret side, lint, build), derefter bredere.
+- Inden merge: snævreste relevante tjek først, derefter lint, typecheck, build og relevante integrationstests.
+- NFC-flow testes med rigtige brikker og telefoner i fase 6.
 - Efter deploy: live-tjek af den deployede version og de ændrede funktioner.
+- Selvtest og testdata skal kunne genskabe hele forløbet fra produktion til garanti.
 
 ## 10. Git-arbejdsgang
 
-- **Aldrig direkte push til `main`** – alt via task-branch (`vibe/<opgave>-<suffix>`) → PR → godkendelse → merge → automatisk deploy.
-- Kun de filer, opgaven ændrer, committes – ingen `git add -A`, ingen unrelated ændringer.
+- Aldrig direkte push til `main` – alt via task-branch (`vibe/<opgave>-<suffix>`) → PR → godkendelse → merge.
+- Kun de filer, opgaven ændrer, committes. Ingen `git add -A` og ingen irrelevante ændringer.
 - Force-push kun på egne PR-branches med `--force-with-lease`.
 
 ## 11. Commit-beskedstil
 
 - Én logisk ændring pr. commit – små, fokuserede commits.
-- Imperativ stil på projectsproget, fx `Profil: tilføj avatar-upload`.
-- Versionsbump nævnes i commit-beskeden, når det hører til opgaven.
+- Imperativ stil på norsk, fx `Design: præciser datamodellen`.
+- Versionsbump nævnes, når det hører til opgaven.
 
 ## 12. PR-tjekliste
 
 En PR er klar til gennemgang, når:
 
-- Beskrivelsen har **Summary** (hvad og hvorfor) og **Verification** (de præcise kommandoer/tests, der er kørt).
+- Beskrivelsen har **Summary** og **Verification**.
 - Tilknyttede issues lukkes med `Closes #<nummer>`.
-- Kun opgavens filer er med – unrelated ændringer er fjernet.
-- PR'en står som **draft**, indtil den er klar til gennemgang.
+- Kun opgavens filer er med.
+- PR'en står som draft, indtil den er klar til gennemgang.
 
 ## 13. Lærdom / faldgruber
 
-- `[Nye faldgruber skrives her med rodårsag og den regel, der forhindrer gentagelse.]`
+- En forkert GitHub Pages base-sti får klienten til at hente kode fra et forkert sted.
+- Supabase-gratisprojekter kan sættes på pause efter inaktivitet; planlagt keep-alive er derfor påkrævet.
+- UID og URL skal altid kontrolleres sammen for at opdage mulige kopier.
+- Enhedens historik er permanent. Persondata anonymiseres, men hændelserne slettes ikke.
+- Kundedata krypteres, og dekryptering kræver administratorrolle og audit-log.
