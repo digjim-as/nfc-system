@@ -23,7 +23,7 @@ Dette dokument er fase 1-leverancen: valgt teknologi, datamodel, roller, skærme
 - **Web:** React, Vite og TypeScript. Én statisk SPA med separate områder til kontor, kundeside, ERP-simulator og administration.
 - **Backend:** Supabase Postgres, Auth, Row Level Security og Edge Functions.
 - **Betaling:** Ingen. Faktura i ERP-simulatoren er et demodokument uden betaling.
-- **E-mail:** Supabase Edge Function med Brevo Free og databehandling i EU. Nøglen lagres som Supabase-secret, ikke i kildekoden.
+- **E-mail:** Supabase Edge Function med Brevo Free som transport og databehandling i EU. Kvitteringen sendes fra Dig Jim som producent, fx fra `garanti@digjim.com`. Nøglen lagres som Supabase-secret, ikke i kildekoden.
 - **Hosting:** GitHub Pages for webdelene og GitHub Actions for bygning, test og APK-release.
 - **Base-sti:** `/nfc-system/`.
 - **Kundeside-URL:** `/nfc-system/customer/?id=<tilfeldig-uuid>`.
@@ -73,7 +73,7 @@ Alle id'er er tilfældige UUID'er. Løbenumre bruges ikke som offentlige enheds-
 | `customers` | Navn, adresse, kontakt, e-mail, telefon og eventuel dealer-ejer. |
 | `sales_orders` | Ordrenummer, kunde og status. |
 | `sales_order_lines` | Ordre, produkt og antal. |
-| `order_picks` | Plukket enhed pr. ordrelinje med tidspunkt. En enhed kan kun plukkes én gang pr. ordre. |
+| `order_picks` | Plukket enhed pr. ordrelinje med tidspunkt. En enhed kan kun plukkes én gang på tværs af alle ordrer; dubletter afvises. |
 | `shipments` | Ordre, forsendelsestidspunkt og følgeseddel med enheds-id'er. |
 | `invoices` | Ordre, fakturanummer, status og udstedelsestidspunkt. |
 | `events` | Permanent hændelseshistorik med enhed, type, tidspunkt, bruger, ordre, placering og fritekst. |
@@ -102,7 +102,7 @@ Vigtige regler:
 6. Kundesiden åbner uden login og henter kun produktnavn, produktionsdato, enhedsstatus og Dig Jims kontaktoplysninger.
 7. Ukendt id, kasseret brik eller ugyldig tilknytning giver en klar advarsel. Ingen tidligere kundedata vises.
 
-NTAG 216 understøtter ikke SUN. Derfor er den kryptografiske kontrol i NFC-07 ikke en del af demonstratoren. Fysisk brikmodel, montering og holdbarhed verificeres med rigtige brikker i fase 6.
+NTAG 216 understøtter ikke SUN. Derfor er den kryptografiske kontrol i NFC-07 ikke en del af demonstratoren. Kundesiden kan uden app ikke kontrollere brikkens UID og kan derfor ikke opdage en kopi, der har kopieret en gyldig URL. Kopikontrollen sker i appen ved sammenholdning af UID og URL. Denne begrænsning accepteres for demonstratoren. Fysisk brikmodel, montering og holdbarhed verificeres med rigtige brikker i fase 6.
 
 ## 6. Brugerflader
 
@@ -174,7 +174,8 @@ Udvekslingen går gennem dokumenterede databasefunktioner og Edge Functions i da
 | --- | --- | --- |
 | Hent produkter | ERP → NFC | Produktvalg i produktion og plukning |
 | Hent produktionsordrer | ERP → NFC | Knyt produktion til ordre |
-| Registrer produceret enhed | NFC → ERP | Opdatere antal produceret |
+| Registrer produceret enhed | NFC → ERP | Opdatere antal produceret og oprette indbakke-besked om producerede enheder |
+| Levere lageroverblik | NFC → ERP | Lagerstatus pr. produkt i ERP-simulatoren og kontoret |
 | Hent kundeordrer og linjer | ERP → NFC | Plukning i appen |
 | Registrer pluk | NFC → ERP | Validere produkt, dublet og overskud |
 | Ordre færdigplukket | NFC → ERP | Gøre ordren klar til forsendelse og oprette indbakke-besked |
@@ -190,6 +191,7 @@ CSV-import dækker produkter, produktionsordrer og kundeordrer. Eksempelfiler og
 - Ingen service-nøgler, krypteringsnøgler eller passwords i kildekode eller apps.
 - Demo-flaget begrænser løsningen mod rigtig drift og kan kun ændres af udvikleren via service-side funktion.
 - Kundesiden har ratebegrænsning og robottjek.
+- I demonstratoren sendes e-mail kun til testadresser. SPF/DKIM for Dig Jims domæne etableres før pilot/drift.
 - Samtykke og privatlivspolitik-version gemmes ved garantiregistrering.
 - Kundedata anonymiseres efter fastsat frist, mens enhedshistorikken bevares.
 - GitHub Actions pinger Supabase med jævne mellemrum for at modvirke pause på gratisplanen.
