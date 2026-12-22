@@ -25,7 +25,7 @@ create table public.products (
 
 create table public.units (
   id uuid primary key default gen_random_uuid(),
-  product_id uuid not null references public.products(id) restrict,
+  product_id uuid not null references public.products(id) on delete restrict,
   serial_number text not null unique,
   status public.unit_status not null default 'produced',
   production_date date not null default current_date,
@@ -43,8 +43,8 @@ create table public.tags (
 
 create table public.tag_assignments (
   id uuid primary key default gen_random_uuid(),
-  tag_id uuid not null references public.tags(id) restrict,
-  unit_id uuid not null references public.units(id) restrict,
+  tag_id uuid not null references public.tags(id) on delete restrict,
+  unit_id uuid not null references public.units(id) on delete restrict,
   assigned_at timestamptz not null default now(),
   unassigned_at timestamptz,
   reason text,
@@ -54,21 +54,21 @@ create table public.tag_assignments (
 create table public.production_orders (
   id uuid primary key default gen_random_uuid(),
   order_number text not null unique,
-  product_id uuid not null references public.products(id) restrict,
+  product_id uuid not null references public.products(id) on delete restrict,
   quantity integer not null check (quantity > 0),
   status text not null default 'open' check (status in ('open', 'completed', 'cancelled')),
   created_at timestamptz not null default now()
 );
 
 create table public.production_order_units (
-  production_order_id uuid not null references public.production_orders(id) restrict,
-  unit_id uuid not null unique references public.units(id) restrict,
+  production_order_id uuid not null references public.production_orders(id) on delete restrict,
+  unit_id uuid not null unique references public.units(id) on delete restrict,
   primary key (production_order_id, unit_id)
 );
 
 create table public.events (
   id uuid primary key default gen_random_uuid(),
-  unit_id uuid not null references public.units(id) restrict,
+  unit_id uuid not null references public.units(id) on delete restrict,
   type public.event_type not null,
   occurred_at timestamptz not null default now(),
   actor_id uuid,
