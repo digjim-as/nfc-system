@@ -46,8 +46,13 @@ gradle assembleDebug
 
 APK’en findes derefter under `app/build/outputs/apk/debug/`.
 
+## CI
+
+Web- og Android-byg kører parallelt som separate jobs i `.github/workflows/ci.yml`.
+
 ## Kendte begrænsninger i fase 2
 
+- Web-production bruger manuelt UID og kan ikke skrive eller låse NFC-brikken i standardbrowsere.
 - Den fysiske låsning af NTAG 216-låsbits er ikke implementeret og verificeret endnu. NDEF-URL’en skrives, men APP-05’s komplette låsetrin skal færdiggøres og testes med rigtige brikker.
 - Det eksterne Supabase-projekt og Android-bygget kræver konfiguration og værktøjer, som ikke findes i dette sandbox.
 - Dealer-, kundeside-, ERP- og administrationsfunktionerne udføres i senere faser.
