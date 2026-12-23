@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { listUnitEvents, lookupUnit } from '../data/core';
 import { errorMessage } from '../data/errors';
+import { formatDate, formatDateTime } from '../data/format';
 import type { UnitEvent, UnitLookup } from '../data/types';
 
 export default function UnitLookupPanel() {
@@ -42,14 +43,14 @@ export default function UnitLookupPanel() {
           <dl>
             <dt>Serienummer</dt><dd>{unit.serialNumber}</dd>
             <dt>Status</dt><dd>{unit.unitStatus}</dd>
-            <dt>Produktionsdato</dt><dd>{unit.productionDate}</dd>
+            <dt>Produktionsdato</dt><dd>{formatDate(unit.productionDate)}</dd>
             <dt>Placering</dt><dd>{unit.location ?? 'Ikke registreret'}</dd>
           </dl>
           <h3>Hændelser</h3>
           <ul>
             {events.map((event) => (
               <li key={event.eventId}>
-                {event.occurredAt} · {event.type} · {event.actorName}
+                {formatDateTime(event.occurredAt)} · {event.type} · {event.actorName}
                 {event.location ? ` · ${event.location}` : ''}
               </li>
             ))}
