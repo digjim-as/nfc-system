@@ -99,6 +99,20 @@ export default function App() {
     }
   }
 
+  async function signOut() {
+    setBusy(true);
+    setMessage('');
+    try {
+      const { error } = await getSupabaseClient().auth.signOut();
+      if (error) throw error;
+      setSession(null);
+    } catch {
+      setMessage('Logout mislykkedes. Prøv igen.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (!session) {
     return (
       <main className="container">
@@ -119,6 +133,10 @@ export default function App() {
     <main className="container">
       <h1>DigJim Digital ID</h1>
       <p>Logget ind som {session.user.email}</p>
+      <button type="button" onClick={signOut} disabled={busy}>
+        {busy ? 'Logger ud …' : 'Log ud'}
+      </button>
+      {message && <p role="alert">{message}</p>}
       <UnitLookupPanel />
     </main>
   );
