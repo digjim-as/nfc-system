@@ -70,3 +70,29 @@ dd {
 [role='alert'] {
   color: #8a1c1c;
 }
+
+select {
+  padding: 0.75rem;
+  font: inherit;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-small);
+  margin: var(--space-medium) 0;
+}
+
+.tab {
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+
+.tab.active {
+  color: #ffffff;
+  background: var(--color-primary);
+}
+
+.panel {
+  margin-top: var(--space-medium);
+}

@@ -1,71 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import ProductionPanel from './components/ProductionPanel';
+import UnitLookupPanel from './components/UnitLookupPanel';
+import WarehousePanel from './components/WarehousePanel';
 import { getSupabaseClient } from './data/client';
-import { listUnitEvents, lookupUnit } from './data/core';
-import { DataError } from './data/errors';
-import type { UnitEvent, UnitLookup } from './data/types';
+import { errorMessage } from './data/errors';
 import './styles.css';
 
-function errorMessage(error: unknown): string {
-  return error instanceof DataError ? error.message : 'Der opstod en fejl. Prøv igen.';
-}
-
-function UnitLookupPanel() {
-  const [uid, setUid] = useState('');
-  const [unit, setUnit] = useState<UnitLookup | null>(null);
-  const [events, setEvents] = useState<UnitEvent[]>([]);
-  const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  async function search(event: FormEvent) {
-    event.preventDefault();
-    setBusy(true);
-    setMessage('');
-    try {
-      const result = await lookupUnit(uid.trim());
-      setUnit(result);
-      setEvents(await listUnitEvents(result.unitId));
-    } catch (error) {
-      setUnit(null);
-      setEvents([]);
-      setMessage(errorMessage(error));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <section>
-      <h2>Opslag</h2>
-      <form onSubmit={search}>
-        <label htmlFor="uid">Brikkens UID</label>
-        <input id="uid" value={uid} onChange={(event) => setUid(event.target.value)} required />
-        <button type="submit" disabled={busy}>{busy ? 'Slår op …' : 'Slå op'}</button>
-      </form>
-      {message && <p role="alert">{message}</p>}
-      {unit && (
-        <div className="result">
-          <h3>{unit.productName}</h3>
-          <dl>
-            <dt>Serienummer</dt><dd>{unit.serialNumber}</dd>
-            <dt>Status</dt><dd>{unit.unitStatus}</dd>
-            <dt>Produktionsdato</dt><dd>{unit.productionDate}</dd>
-            <dt>Placering</dt><dd>{unit.location ?? 'Ikke registreret'}</dd>
-          </dl>
-          <h3>Hændelser</h3>
-          <ul>
-            {events.map((event) => (
-              <li key={event.eventId}>
-                {event.occurredAt} · {event.type} · {event.actorName}
-                {event.location ? ` · ${event.location}` : ''}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </section>
-  );
-}
+type Tab = 'production' | 'warehouse' | 'lookup';
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -73,6 +15,7 @@ export default function App() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const [tab, setTab] = useState<Tab>('production');
 
   useEffect(() => {
     try {
@@ -137,7 +80,14 @@ export default function App() {
         {busy ? 'Logger ud …' : 'Log ud'}
       </button>
       {message && <p role="alert">{message}</p>}
-      <UnitLookupPanel />
+      <nav className="tabs" aria-label="Hovedfunktioner">
+        <button type="button" className={tab === 'production' ? 'tab active' : 'tab'} onClick={() => setTab('production')}>Produktion</button>
+        <button type="button" className={tab === 'warehouse' ? 'tab active' : 'tab'} onClick={() => setTab('warehouse')}>Lager</button>
+        <button type="button" className={tab === 'lookup' ? 'tab active' : 'tab'} onClick={() => setTab('lookup')}>Opslag</button>
+      </nav>
+      {tab === 'production' && <ProductionPanel />}
+      {tab === 'warehouse' && <WarehousePanel />}
+      {tab === 'lookup' && <UnitLookupPanel />}
     </main>
   );
 }

@@ -37,3 +37,7 @@ export function asDataError(error: unknown): DataError {
   const code = Object.keys(messages).find((key) => raw.includes(key)) ?? 'UNKNOWN';
   return new DataError(code, messages[code] ?? 'Der opstod en fejl. Prøv igen.');
 }
+
+export function errorMessage(error: unknown): string {
+  return error instanceof DataError ? error.message : 'Der opstod en fejl. Prøv igen.';
+}
